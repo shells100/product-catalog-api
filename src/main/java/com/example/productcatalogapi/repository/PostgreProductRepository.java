@@ -26,9 +26,10 @@ public class PostgreProductRepository implements ProductRepository {
     @Override
     public List<Product> findAll() {
         String sql = "SELECT * FROM products";
-        Product object = new Product();
 
         RowMapper<Product> mapper = (r, i) -> {
+            Product object = new Product();
+
             object.setId(r.getInt("id"));
             object.setTitle(r.getString("title"));
             object.setCategory(r.getString("category"));
