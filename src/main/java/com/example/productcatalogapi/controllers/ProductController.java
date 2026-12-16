@@ -5,10 +5,7 @@ import com.example.productcatalogapi.model.ProductCreateRequest;
 import com.example.productcatalogapi.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -32,5 +29,33 @@ public class ProductController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Товар добавлен");
+    }
+
+    @GetMapping("/products/{id}")
+    public ResponseEntity<List<Product>> getProductById(@PathVariable int id) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(service.getProductById(id));
+    }
+
+    @PutMapping("/products")
+    public ResponseEntity<String> putProduct(@RequestBody ProductCreateRequest req) {
+        service.updateProduct(req);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body("Продукт обновлен");
+    }
+
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<String> deleteProduct(@PathVariable int id) {
+        service.deleteProductById(id);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body("Продукт удалён");
+    }
+
+    @GetMapping(path = "/products", params = "category")
+    public ResponseEntity<List<Product>> getProductsByCategory(@RequestParam String category) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(service.findProductsByCategory(category));
     }
 }
