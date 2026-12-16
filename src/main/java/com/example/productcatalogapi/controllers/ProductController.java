@@ -32,25 +32,25 @@ public class ProductController {
     }
 
     @GetMapping("/products/{id}")
-    public ResponseEntity<List<Product>> getProductById(@PathVariable int id) {
+    public ResponseEntity<Product> getProductById(@PathVariable int id) {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(service.getProductById(id));
     }
 
-    @PutMapping("/products")
-    public ResponseEntity<String> putProduct(@RequestBody ProductCreateRequest req) {
-        service.updateProduct(req);
+    @PutMapping("/products/{id}")
+    public ResponseEntity<String> putProduct(@PathVariable int id,
+            @RequestBody ProductCreateRequest req) {
+        service.updateProduct(id, req);
 
         return ResponseEntity.status(HttpStatus.OK)
                 .body("Продукт обновлен");
     }
 
     @DeleteMapping("/products/{id}")
-    public ResponseEntity<String> deleteProduct(@PathVariable int id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable int id) {
         service.deleteProductById(id);
 
-        return ResponseEntity.status(HttpStatus.OK)
-                .body("Продукт удалён");
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping(path = "/products", params = "category")

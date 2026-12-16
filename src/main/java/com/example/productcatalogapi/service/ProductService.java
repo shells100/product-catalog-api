@@ -24,24 +24,24 @@ public class ProductService {
         return repository.findAll();
     }
 
-    public List<Product> getProductById(int id) {
+    public Product getProductById(int id) {
         return repository.findById(id).orElseThrow(
                 () -> new ProductNotFoundException("Продукта не существует"));
     }
 
-    public void updateProduct(ProductCreateRequest req) {
-        repository.update(req);
+    public void updateProduct(int id, ProductCreateRequest req) {
+        if (repository.update(id, req) == 0) {
+            throw new ProductNotFoundException("Продукт не существует");
+        };
     }
 
     public void deleteProductById(int id) {
-        repository.deleteById(id);
+        if (repository.deleteById(id) == 0) {
+            throw new ProductNotFoundException("Продукт не существует");
+        };
     }
 
     public List<Product> findProductsByCategory(String category) {
-        if (!repository.getUsedCategories().contains(category)) {
-            return List.of();
-        }
-
-        return repository.findByCategory(category).get();
+        return repository.findByCategory(category);
     }
 }

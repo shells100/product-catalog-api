@@ -9,9 +9,8 @@ import java.util.Optional;
 public interface ProductRepository {
     void save(ProductCreateRequest req);
     List<Product> findAll();
-    Optional<List<Product>> findById(int id);
-    void update(ProductCreateRequest req);
-    void deleteById(int id);
-    Optional<List<Product>> findByCategory(String category);
-    List<String> getUsedCategories();
+    Optional<Product> findById(int id);
+    int update(int id, ProductCreateRequest req);
+    int deleteById(int id);
+    List<Product> findByCategory(String category);
 }

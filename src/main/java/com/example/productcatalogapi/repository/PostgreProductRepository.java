@@ -14,7 +14,6 @@ import java.util.Optional;
 public class PostgreProductRepository implements ProductRepository {
     private final JdbcTemplate jdbc;
     private final RowMapper<Product> mapper;
-    private final List<String> usedCategories = new ArrayList<>();
 
     public PostgreProductRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -37,7 +36,6 @@ public class PostgreProductRepository implements ProductRepository {
                 " VALUES (?, ?, ?, ?)";
 
         jdbc.update(sql, req.title(), req.category(), req.price(), req.quantity());
-        usedCategories.add(req.category());
     }
 
     @Override
@@ -48,40 +46,40 @@ public class PostgreProductRepository implements ProductRepository {
     }
 
     @Override
-    public Optional<List<Product>> findById(int id) {
+    public Optional<Product> findById(int id) {
         String sql = "SELECT * FROM products" +
                 " WHERE id = " + id;
+        var query = jdbc.query(sql, mapper);
 
-        return Optional.of(jdbc.query(sql, mapper));
+        if (query.isEmpty()) {
+            return Optional.empty();
+        } else {
+            return Optional.of(query.getFirst());
+        }
     }
 
     @Override
-    public void update(ProductCreateRequest req) {
+    public int update(int id, ProductCreateRequest req) {
         String sql = "UPDATE products" +
                 " SET title = ?, category = ?, price = ?, quantity = ?" +
-                " WHERE title = ?";
+                " WHERE id = ?";
 
-        jdbc.update(sql, req.title(), req.category(), req.price(), req.quantity(), req.title());
+        return jdbc.update(sql, req.title(), req.category(), req.price(), req.quantity(), id);
     }
 
     @Override
-    public void deleteById(int id) {
+    public int deleteById(int id) {
         String sql = "DELETE FROM products " +
                 " WHERE id = " + id;
 
-        jdbc.update(sql);
+        return jdbc.update(sql);
     }
 
     @Override
-    public Optional<List<Product>> findByCategory(String category) {
+    public List<Product> findByCategory(String category) {
         String sql = "SELECT * FROM products" +
                 " WHERE category = ?";
 
-        return Optional.of(jdbc.query(sql, mapper, category));
-    }
-
-    @Override
-    public List<String> getUsedCategories() {
-        return List.copyOf(usedCategories);
+        return jdbc.query(sql, mapper, category);
     }
 }
